@@ -1,0 +1,10 @@
+Embeddings
+- nomic-embed-text
+- mxbai-embed-large
+- bge-m3
+ 
+Generation
+- mistral:7b-instruct 
+- llama3:8b
+- gemma2:9b
+- phi3:mini
