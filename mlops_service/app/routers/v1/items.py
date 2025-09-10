@@ -24,13 +24,3 @@ async def read_items():
     """
     return fake_items_db
 
-
-@router.post("/items", response_model=ItemSchema, status_code=201)
-async def create_item(item: ItemSchema):
-    """
-    Create a new item in the database.
-    """
-    new_item = item.dict()
-    new_item["item_id"] = len(fake_items_db) + 1
-    fake_items_db.append(new_item)
-    return new_item

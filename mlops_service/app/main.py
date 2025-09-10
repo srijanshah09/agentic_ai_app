@@ -4,7 +4,7 @@ It initializes the FastAPI application and includes the API routers.
 """
 
 from fastapi import FastAPI
-from app.routers import items
+from app.routers.v1 import items, generate_completions
 
 # Initialize the FastAPI application
 app = FastAPI(
@@ -15,7 +15,7 @@ app = FastAPI(
 
 # Include the API routers from the app/routers directory
 app.include_router(items.router, prefix="/api/v1", tags=["items"])
-
+app.include_router(generate_completions.router, prefix="/api/v1", tags=["generate_completions"])
 
 @app.get("/", tags=["root"])
 async def read_root():

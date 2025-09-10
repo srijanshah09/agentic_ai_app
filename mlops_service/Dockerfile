@@ -28,6 +28,7 @@ COPY . /app
 
 # Add the virtual environment's bin directory to the PATH to ensure executables are found
 ENV PATH="/app/.venv/bin:$PATH"
+ENV OLLAMA_URL="http://host.docker.internal:11434"
 
 # Set the entrypoint to run the application
 CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
