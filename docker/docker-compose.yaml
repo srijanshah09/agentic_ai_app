@@ -1,0 +1,92 @@
+version: '3.9'
+
+services:
+  ingestion_service:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.ingestion
+    ports:
+      - "8001:8001"
+    depends_on:
+      - postgres
+      - elasticsearch
+    environment:
+      - POSTGRES_HOST=postgres
+      - POSTGRES_PORT=5432
+      - POSTGRES_DB=ml_platform
+      - POSTGRES_USER=ml_user
+      - POSTGRES_PASSWORD=ml_pass
+      - ELASTIC_HOST=elasticsearch
+      - ELASTIC_PORT=9200
+    networks:
+      - backend
+
+  inference_service:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.inference
+    ports:
+      - "8002:8002"
+    depends_on:
+      - postgres
+      - elasticsearch
+    environment:
+      - POSTGRES_HOST=postgres
+      - POSTGRES_PORT=5432
+      - POSTGRES_DB=ml_platform
+      - POSTGRES_USER=ml_user
+      - POSTGRES_PASSWORD=ml_pass
+      - ELASTIC_HOST=elasticsearch
+      - ELASTIC_PORT=9200
+    networks:
+      - backend
+
+  mlops_service:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.mlops
+    ports:
+      - "8003:8003"
+    networks:
+      - backend
+
+  postgres:
+    image: postgres:15
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ml_platform
+      POSTGRES_USER: ml_user
+      POSTGRES_PASSWORD: ml_pass
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    networks:
+      - backend
+
+  elasticsearch:
+    image: docker.elastic.co/elasticsearch/elasticsearch:8.11.1
+    environment:
+      - discovery.type=single-node
+      - xpack.security.enabled=false
+      - xpack.ml.enabled=false
+      - bootstrap.memory_lock=true
+      - ES_JAVA_OPTS=-Xms512m -Xmx512m
+    ulimits:
+      memlock:
+        soft: -1
+        hard: -1
+    volumes:
+      - esdata:/usr/share/elasticsearch/data
+    ports:
+      - "9200:9200"
+    networks:
+      - backend
+
+volumes:
+  pgdata:
+  esdata:
+
+networks:
+  backend:
+    driver: bridge

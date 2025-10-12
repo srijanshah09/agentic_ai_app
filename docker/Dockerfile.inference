@@ -1,0 +1,31 @@
+# syntax=docker/dockerfile:1
+
+FROM python:3.12-slim
+
+# Set environment variables
+ENV PYTHONDONTWRITEBYTECODE=1
+ENV PYTHONUNBUFFERED=1
+
+# Install Poetry
+RUN apt-get update \
+    && apt-get install -y curl build-essential \
+    && curl -sSL https://install.python-poetry.org | python3 - \
+    && ln -s /root/.local/bin/poetry /usr/local/bin/poetry
+
+# Set workdir
+WORKDIR /app
+
+# Copy pyproject and poetry.lock
+COPY ../inference_service/pyproject.toml .
+COPY ../inference_service/poetry.lock .  
+
+# Install dependencies
+RUN poetry config virtualenvs.create false
+RUN poetry install --no-interaction --no-ansi --no-root 
+
+
+# Copy application code
+COPY ../inference_service/app ./app
+
+# Run the FastAPI server
+CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8002"]
